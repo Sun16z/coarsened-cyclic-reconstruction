@@ -8,6 +8,7 @@ authors:
     given-names: "Justin"
     affiliation: "Independent Researcher"
 version: "1.0.0"
+doi: "10.5281/zenodo.24999264"
 date-released: "2026-12-09"
 license: "MIT"
 keywords:
