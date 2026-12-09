@@ -1,0 +1,27 @@
+# Lean 4 / Lake build artifacts
+lean/.lake/
+
+# macOS & Python
+.DS_Store
+__pycache__/
+*.pyc
+
+# Compiled C binaries
+*.o
+*.out
+compute_mstar_primes
+scan_p23_mstar
+test_k_genericity
+inspect_sharpness
+verify_exact_delta_identity
+
+# LaTeX build artifacts
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.toc
+paper/*.bbl
+paper/*.blg
+paper/*.synctex.gz
+paper/*.fdb_latexmk
+paper/*.fls

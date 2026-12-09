@@ -1,0 +1,419 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{geometry}
+\usepackage{hyperref}
+
+\geometry{margin=1in}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{openproblem}[theorem]{Open Problem}
+
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\AGL}{\mathrm{AGL}}
+\newcommand{\Cay}{\mathrm{Cay}}
+\newcommand{\Hom}{\mathrm{Hom}}
+\newcommand{\Inj}{\mathrm{Inj}}
+\newcommand{\Ind}{\mathrm{Ind}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\wt}{\mathrm{wt}}
+\newcommand{\hex}{\mathrm{hex}}
+\newcommand{\cyc}{\mathrm{cyc}}
+\newcommand{\gen}{\mathrm{gen}}
+\newcommand{\Col}{\mathrm{Col}}
+\newcommand{\diag}{\mathrm{diag}}
+
+\title{Coarsened Symmetric-Difference Reconstruction on Prime Cyclic Groups:\\
+Hexagonal Lattice Girth, Exact First Separation,\\
+and Split Weight Enumerator Collisions}
+
+\author{Draft Manuscript (Ready for External Mathematical Review)}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+For a subset $A \subseteq \Z/n\Z$ and an integer $k \ge 1$, the \emph{coarsened $k$-th order symmetric-difference spectrum} $\Psi_k(A)$ is the multiset of Hamming weights $\left|\bigoplus_{d \in D} (A + d)\right|$ over all $k$-element shift sets $D \subseteq \Z/n\Z$. Equivalently, $\Psi_k(A)$ is the input-weight-$k$ slice of the split weight enumerator of the systematic double-circulant binary code $C(A) \subseteq \F_2^n \times \F_2^n$. Define the coarsened reconstruction threshold $m^*(p)$ as the least $M$ such that $(\Psi_1(A),\dots,\Psi_M(A))$ determines every $A \subseteq \Z/p\Z$ up to $\AGL(1,\Z/p\Z)$ (or $\infty$ if two inequivalent subsets share all $\Psi_k$).
+
+Whereas the \emph{ordered} $3$-deck reconstructs every subset of $\Z/p\Z$ for every prime $p$ (Keleti--Kolountzakis 2006; Pebody 2004), we show that discarding shift-order information causes an unbounded blowup. First, for any three-element subset $A_a = \{0,1,a\} \subset \Z/p\Z$, let $L_a = \{(x,y) \in \Z^2 : x + ay \equiv 0 \pmod p\}$ equipped with the hexagonal norm $\|(x,y)\|_\hex = \max(|x|,|y|,|x+y|)$ and first successive minimum $\lambda_1(a)$. We prove via triangular-lattice covering and M\"obius inversion on the partition lattice that $\Psi_k(A_a)$ is independent of $a$ for all $k < \lambda_1(a)$, and obeys the exact first-separation identity
+\[
+\Psi_k(A_a; T) - \Psi_k^{\gen}(p; T) = p \cdot N_{\cyc}(L_a, k) \cdot T^k(1 - T^2)^k
+\]
+at $k = \lambda_1(a) \ge 3$, where $N_{\cyc}(L_a,k) \ge 1$ counts translation-inequivalent geodesic $k$-cycles in the associated Cayley graph. Consequently, $\Psi_k(A_a) = \Psi_k^{\gen}(p)$ if and only if $k < \lambda_1(a)$, and hexagonal-ball counting yields the unconditional lower bound
+\[
+m^*(p) \ge \left\lfloor \frac{1 + \sqrt{1 + \frac{8}{3}(p-9)}}{2} \right\rfloor + 1 = \sqrt{\tfrac{2}{3}p} - O(1)
+\]
+for every prime $p \ge 13$ (refined asymptotically to $(\frac{\pi}{3} - o(1))\sqrt{p}$, matching Minkowski's upper bound $\lambda_1(a) \le \frac{2}{\sqrt{3}}\sqrt{p}$ up to a constant factor). Second, we prove a unified 2D Split-MacWilliams nullity theorem over $\Q$: for every odd $n = 2r+1$ and both even- and odd-weight $A$, fixing $\Psi_0,\dots,\Psi_k$ leaves exact nullity $\binom{r-k+1}{2}$ (or $\binom{r-k}{2}$ for maximal-rank even-weight $A$), implying $m^*(p) \in \{1,\dots,(p-1)/2\} \cup \{\infty\}$. Finally, an exhaustive $\AGL$-orbit census for all primes $p \le 23$ establishes $m^*(3)=m^*(5)=1$, $m^*(7)=2$, $m^*(13)=4$, $m^*(19)=5$, and $m^*(11)=m^*(17)=m^*(23)=\infty$, exhibiting maximal-rank, $S_{2p}$-inequivalent double-circulant codes with identical full split weight enumerators at $p=11$ and $p=17$, together with a dense composite family $m^*(11k)=\infty$.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+A classical problem in discrete harmonic analysis and combinatorics asks for the minimal order $k$ such that every subset $A$ of a finite abelian group $G$ is determined up to translation by its \emph{ordered $k$-deck} (equivalently, its $k$-th order correlation function), which records for every $k$-tuple $(d_1,\dots,d_k) \in G^k$ the size $\left|\bigcap_{j=1}^k (A + d_j)\right|$. Following Grünbaum and Moore~\cite{GM1995}, Pebody~\cite{Pebody2004} and Keleti and Kolountzakis~\cite{KK2006} settled this problem for prime cyclic groups: for every prime $p$, the ordered $3$-deck already reconstructs every subset $A \subseteq \Z/p\Z$ up to translation.
+
+In coding theory, however, one frequently observes only an \emph{unordered, symmetric-difference coarsening} of shift correlations. Given $A \subseteq \Z/n\Z$, let $H_A \in \F_2^{n \times n}$ be the binary circulant matrix whose $(i,j)$-entry is $1$ iff $j - i \in A \pmod n$, and let
+\[
+C(A) := \{(u, u H_A) : u \in \F_2^n\} \subseteq \F_2^n \times \F_2^n
+\]
+be the associated systematic $[2n, n]$ double-circulant binary linear code. For an input vector $u \in \F_2^n$ of Hamming weight $k$ with support $D = \mathrm{supp}(u) \subseteq \Z/n\Z$, the parity block $u H_A$ is the indicator vector of the $k$-fold symmetric difference $\bigoplus_{d \in D} (A + d)$.
+
+\begin{definition}[Coarsened Spectrum and Reconstruction Threshold]
+For $A \subseteq \Z/n\Z$ and $0 \le k \le n$, the \emph{coarsened $k$-th order symmetric-difference spectrum} $\Psi_k(A)$ is the generating polynomial
+\[
+\Psi_k(A; T) := \sum_{\substack{D \subseteq \Z/n\Z \\ |D| = k}} T^{\left|\bigoplus_{d \in D} (A + d)\right|} \in \Z[T].
+\]
+Equivalently, the coefficient of $T^v$ in $\Psi_k(A; T)$ is the entry $W_{k,v}(C(A))$ of the \emph{split weight enumerator} (or input-output weight enumerator) of $C(A)$. Since every affine transformation $x \mapsto \alpha x + \beta$ in $\AGL(1,\Z/p\Z)$ ($\alpha \in (\Z/p\Z)^\times$, $\beta \in \Z/p\Z$) permutes $k$-subsets of $\Z/p\Z$ while preserving symmetric-difference cardinalities, $\Psi_k(A)$ is an $\AGL(1,\Z/p\Z)$-invariant. We define the \emph{coarsened reconstruction threshold} of a prime $p$ by
+\[
+m^*(p) := \min\left\{ M \ge 1 : \forall A,B \subseteq \Z/p\Z,\; \bigl(\Psi_k(A)=\Psi_k(B)\ \forall 1 \le k \le M\bigr) \implies A \sim_{\AGL} B \right\},
+\]
+with the convention $m^*(p) = \infty$ if there exist $\AGL(1,\Z/p\Z)$-inequivalent subsets $A, B \subseteq \Z/p\Z$ such that $C(A)$ and $C(B)$ have identical full split weight enumerators ($\Psi_k(A) = \Psi_k(B)$ for all $0 \le k \le p$).
+\end{definition}
+
+Our first two main theorems show that even when restricted to three-element subsets $A_a = \{0,1,a\} \subset \Z/p\Z$, coarsened reconstruction is governed by the shortest vector of a two-dimensional lattice in the hexagonal norm, forcing $m^*(p)$ to grow at least as $\Omega(\sqrt{p})$ for \emph{every} prime $p$.
+
+\begin{theorem}[Hexagonal Lattice Girth and Exact First-Separation Identity]\label{thm:main-girth}
+Let $p \ge 5$ be a prime, $a \in \{2,\dots,p-1\}$, and $A_a = \{0,1,a\} \subset \Z/p\Z$. Define the $2$-dimensional lattice
+\[
+L_a := \{(x,y) \in \Z^2 : x + ay \equiv 0 \pmod p\}
+\]
+with hexagonal norm $\|(x,y)\|_\hex := \max(|x|, |y|, |x+y|) = \frac{1}{2}(|x|+|y|+|x+y|)$ and first successive minimum $\lambda_1(a) := \min_{(x,y) \in L_a \setminus \{(0,0)\}} \|(x,y)\|_\hex$.
+\begin{enumerate}[label=(\alph*)]
+    \item \emph{(Complete local indistinguishability below $\lambda_1$.)} For every integer $k$ with $1 \le k < \lambda_1(a)$, the polynomial $\Psi_k(A_a; T)$ is independent of $a$: it equals a universal polynomial $\Psi_k^{\gen}(p; T) \in \Z[T]$ depending only on $p$ and $k$.
+    \item \emph{(Exact first-separation identity at $k = \lambda_1$.)} At $k = \lambda_1(a) \ge 3$,
+    \[
+    \Psi_k(A_a; T) - \Psi_k^{\gen}(p; T) = p \cdot N_{\cyc}(L_a, k) \cdot T^k (1 - T^2)^k,
+    \]
+    where
+    \[
+    N_{\cyc}(L_a, k) := \sum_{\substack{\{\pm v\} \subset L_a \\ \|v\|_\hex = k}} \frac{1}{k}\binom{k}{m(v)} \ge 1
+    \]
+    is a strictly positive integer, with $m(v) := \min(|x|, |y|, |x+y|) \in \{1,\dots,\lfloor k/2 \rfloor\}$ for $v=(x,y)$.
+    \item \emph{(Sharpness.)} For all $k \ge 1$ and $a \in \{2,\dots,p-1\}$, $\Psi_k(A_a; T) = \Psi_k^{\gen}(p; T)$ if and only if $k < \lambda_1(a)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Universal $\Omega(\sqrt{p})$ Lower Bound and Minkowski Tightness]\label{thm:lower-bound}
+For every prime $p \ge 13$, there exist $\AGL(1,\Z/p\Z)$-inequivalent three-element subsets $A_1, A_2 \subset \Z/p\Z$ satisfying $\Psi_j(A_1) = \Psi_j(A_2)$ for all $1 \le j \le k$, where $k = \left\lfloor \frac{1 + \sqrt{1 + \frac{8}{3}(p-9)}}{2} \right\rfloor$. Consequently, for every prime $p \ge 13$,
+\[
+m^*(p) \ge m^*_{w=3}(p) \ge \left\lfloor \frac{1 + \sqrt{1 + \frac{8}{3}(p-9)}}{2} \right\rfloor + 1 = \sqrt{\tfrac{2}{3}p} - O(1).
+\]
+Asymptotically, counting primitive lattice vectors improves the constant to
+\[
+m^*(p) \ge m^*_{w=3}(p) \ge \left(\frac{\pi}{3} - o(1)\right)\sqrt{p}.
+\]
+Conversely, Minkowski's convex body theorem gives $\lambda_1(a) \le \left\lfloor \frac{2}{\sqrt{3}}\sqrt{p} \right\rfloor$ for every $a \in \{2,\dots,p-1\}$, so the generic threshold $\max_a \lambda_1(a)$ is $\Theta(\sqrt{p})$ with constants within $10.3\%$.
+\end{theorem}
+
+Our third main theorem establishes the matching general finite upper bound on $m^*(p)$ whenever full split weight enumerators do separate subsets, via an exact $\Q$-linear algebraic determination of the 2D Split-MacWilliams nullity.
+
+\begin{theorem}[Unified 2D Split-MacWilliams Nullity Theorem]\label{thm:macwilliams-nullity}
+Let $n = 2r + 1$ be any odd positive integer, and let $K \in \Z^{(n+1)\times(n+1)}$ be the Krawtchouk matrix $K_{a,u} = K_a(u; n)$. Let $\mathcal{S}_{\mathrm{even}}(n)$ (resp.\ $\mathcal{S}_{\mathrm{odd}}(n)$) denote the $\Q$-vector space of $(n+1)\times(n+1)$ matrices $W$ satisfying the double-circulant Split-MacWilliams identity
+\[
+\frac{1}{2^n} K W K^\top = W^\top
+\]
+together with the even-weight symmetry ($W_{u,v}=0$ for odd $v$ and $W_{n-u,v}=W_{u,v}$) (resp.\ odd-weight symmetry: $W_{u,v}=0$ for odd $u+v$ and $W_{n-u,n-v}=W_{u,v}$).
+\begin{enumerate}[label=(\alph*)]
+    \item For every $0 \le k \le r$, the subspace of matrices in $\mathcal{S}_{\mathrm{even}}(n)$ (and likewise in $\mathcal{S}_{\mathrm{odd}}(n)$) whose rows $u = 0,1,\dots,k$ vanish has exact dimension $\binom{r - k + 1}{2}$.
+    \item In $\mathcal{S}_{\mathrm{even}}(n)$, imposing the additional maximal-rank constraint $W_{u,0} = 0$ for all $1 \le u \le r$ reduces the nullity to exactly $\binom{r - k}{2}$.
+    \item Consequently, for every odd $n = 2r+1$ and every $A \subseteq \Z/n\Z$, the spectra $(\Psi_1(A),\dots,\Psi_r(A))$ uniquely determine the entire split weight enumerator of $C(A)$ (and $(\Psi_1(A),\dots,\Psi_{r-1}(A))$ suffices for maximal-rank even-weight $A$). In particular, for every odd prime $p$,
+    \[
+    m^*(p) \in \left\{1, 2, \dots, \frac{p-1}{2}\right\} \cup \{\infty\}.
+    \]
+\end{enumerate}
+\end{theorem}
+
+Finally, we report the exact census of $m^*(p)$ for all primes $p \le 23$, showing that $m^*(p) = \infty$ occurs already at $p = 11, 17, 23$ and produces non-equivalent double-circulant codes with identical full split weight enumerators.
+
+\begin{theorem}[Exhaustive Census for $p \le 23$ and Full-SWE Collisions]\label{thm:census}
+Exhaustive exact-integer enumeration over all $\AGL(1,\Z/p\Z)$-orbits of subsets of $\Z/p\Z$ gives:
+\[
+m^*(3)=1,\quad m^*(5)=1,\quad m^*(7)=2,\quad m^*(11)=\infty,\quad m^*(13)=4,\quad m^*(17)=\infty,\quad m^*(19)=5,\quad m^*(23)=\infty.
+\]
+Specifically:
+\begin{enumerate}[label=(\alph*)]
+    \item At $p = 11$, $A_1 = \{0,1,2,4\}$ and $A_2 = \{0,1,3,4\}$ have maximal rank $10$ and produce systematic $[22,11,5]$ double-circulant codes with identical full split weight enumerators that are not even $S_{22}$-equivalent (their $33$ weight-$6$ codewords have distinct pairwise intersection histograms).
+    \item At $p = 17$, $A_1 = \{0,2,3,4,5,9\}$ and $A_2 = \{0,2,3,4,6,9\}$ have maximal rank $16$ and produce systematic $[34,17,7]$ double-circulant codes with identical full split weight enumerators that are not even $S_{34}$-equivalent (their $51$ minimum-weight-$7$ codewords have distinct pairwise intersection histograms).
+    \item At $p = 23$, all $8{,}380$ full-rank $\AGL$-orbits are separated by $(\Psi_1,\dots,\Psi_5)$; the only full-SWE collisions are two rank-$12$ Golay zero-divisor pairs at $|A| = 11$.
+\end{enumerate}
+Moreover, lifting the $p=11$ pair via $\widetilde{A}_i = A_i + 11\{0,\dots,k-1\} \subset \Z/(11k)\Z$ yields an infinite dense family (density $4/11$) of composite cyclic groups with $m^*(11k) = \infty$ for all $k \ge 1$.
+\end{theorem}
+
+\section{Preliminaries}
+
+For any $A \subseteq \Z/n\Z$, let $W = (W_{u,v})_{0 \le u,v \le n}$ be the split weight enumerator of $C(A) = \{(u, u H_A) : u \in \F_2^n\}$, where
+\[
+W_{u,v} = \left|\{(x, y) \in C(A) : \wt(x) = u,\; \wt(y) = v\}\right|.
+\]
+Thus $\Psi_u(A; T) = \sum_{v=0}^n W_{u,v} T^v$. The dual code of $C(A)$ is
+\[
+C(A)^\perp = \{(x,y) \in \F_2^n \times \F_2^n : x + y H_A^\top = 0\} = \{(y H_{-A}, y) : y \in \F_2^n\},
+\]
+where $-A = \{-a \pmod n : a \in A\}$. Since coordinate reversal $y \mapsto (-y)$ preserves Hamming weight and satisfies $(-y) H_A = -(y H_{-A})$, the split weight enumerator $W^\perp$ of $C(A)^\perp$ satisfies
+\begin{equation}\label{eq:dual-transpose}
+W^\perp_{a,b} = W_{b,a} \qquad (0 \le a,b \le n), \quad\text{i.e.,}\quad W^\perp = W^\top.
+\end{equation}
+Recall the binary Krawtchouk polynomial $K_a(u; n) := \sum_{j=0}^a (-1)^j \binom{u}{j}\binom{n-u}{a-j}$ and the $(n+1)\times(n+1)$ matrix $K = (K_a(u; n))_{0 \le a,u \le n}$. By the two-block MacWilliams identity~\cite{MS1977,NRS2002}, $W^\perp = 2^{-n} K W K^\top$, which combined with~\eqref{eq:dual-transpose} gives
+\begin{equation}\label{eq:split-mw}
+\frac{1}{2^n} K W K^\top = W^\top.
+\end{equation}
+Furthermore, when $n = 2r + 1$ is odd, the all-ones vector $\mathbf{1} \in \F_2^n$ satisfies $\mathbf{1} H_A = \mathbf{0}$ if $|A|$ is even and $\mathbf{1} H_A = \mathbf{1}$ if $|A|$ is odd. Adding $(\mathbf{1}, \mathbf{1} H_A) \in C(A)$ to every codeword yields:
+\begin{itemize}[nosep]
+    \item If $|A|$ is even: $W_{n-u, v} = W_{u,v}$ and $W_{u,v} = 0$ for all odd $v$.
+    \item If $|A|$ is odd: $W_{n-u, n-v} = W_{u,v}$ and $W_{u,v} = 0$ whenever $u + v$ is odd.
+\end{itemize}
+
+\section{Proof of Theorem~\ref{thm:main-girth}: Lattice Girth and First Separation}
+
+Fix a prime $p \ge 5$ and $a \in \{2,\dots,p-1\}$, and write $A_a = \{0,1,a\} \subset \Z/p\Z$. Let $e_1 = (1,0)$ and $e_2 = (0,1)$ be the standard basis of $\Z^2$, and define the step set
+\[
+S_\infty := \{\pm e_1, \pm e_2, \pm(e_1 - e_2)\} \subset \Z^2.
+\]
+Let $G_\infty := \Cay(\Z^2, S_\infty)$ be the infinite triangular lattice, and let $\varphi_a : \Z^2 \to \Z/p\Z$ be the surjective group homomorphism $\varphi_a(x,y) = x + ay \pmod p$, whose kernel is the lattice $L_a = \{(x,y)\in\Z^2 : x + ay \equiv 0 \pmod p\}$. Set $S_a := \varphi_a(S_\infty) = \{\pm 1, \pm a, \pm(a-1)\} = (A_a - A_a) \setminus \{0\}$ and $G_a := \Cay(\Z/p\Z, S_a)$.
+
+\begin{lemma}[Hexagonal Norm as Graph Distance]\label{lem:hex-dist}
+For every $(x,y) \in \Z^2$, the graph distance from $(0,0)$ to $(x,y)$ in $G_\infty$ is exactly $\|(x,y)\|_\hex = \max(|x|, |y|, |x+y|) = \frac{1}{2}(|x|+|y|+|x+y|)$.
+\end{lemma}
+
+\begin{proof}
+Each step $s \in S_\infty$ changes each of $x$, $y$, and $x+y$ by at most $1$ in absolute value, so $\mathrm{dist}_{G_\infty}((0,0),(x,y)) \ge \max(|x|, |y|, |x+y|)$. Conversely, by negation symmetry we may assume $x \ge 0$. If $y \ge 0$, then $x$ steps of $e_1$ and $y$ steps of $e_2$ reach $(x,y)$ in $x + y = \|(x,y)\|_\hex$ steps. If $y < 0$, set $y' = -y > 0$; taking $\min(x,y')$ steps of $e_1 - e_2$ followed by $|x - y'|$ steps of $e_1$ (if $x \ge y'$) or $-e_2$ (if $y' > x$) reaches $(x,y)$ in $\max(x, y') = \|(x,y)\|_\hex$ steps. The identity $\max(|x|,|y|,|x+y|) = \frac{1}{2}(|x|+|y|+|x+y|)$ follows by checking the same two sign cases.
+\end{proof}
+
+Note that $\lambda_1(a) \ge 2$ for every $a \in \{2,\dots,p-1\}$ because $1, a, a-1 \not\equiv 0 \pmod p$. Moreover, if $\lambda_1(a) \ge 3$, then no two distinct $s_1, s_2 \in S_\infty$ satisfy $s_1 - s_2 \in L_a$ (since $\|s_1 - s_2\|_\hex \le 2$), so $|S_a| = 6$ and every directed edge $(u,v)$ of $G_a$ carries a unique label $s \in S_\infty$ with $\varphi_a(s) = v - u$.
+
+For each $d \in \Z/p\Z$, call $T_a(d) := \{d, d+1, d+a\}$ the \emph{triangle} at $d$; similarly, for $\tilde{d} \in \Z^2$, set $\widetilde{T}(\tilde{d}) := \{\tilde{d}, \tilde{d}+e_1, \tilde{d}+e_2\}$. Observe that for distinct $d_1, d_2 \in \Z/p\Z$, $T_a(d_1) \cap T_a(d_2) \neq \emptyset$ if and only if $d_1 - d_2 \in S_a$, i.e., $(d_1, d_2)$ is an edge of $G_a$.
+
+\begin{lemma}[Local Lifting and Weight Additivity]\label{lem:local-lift}
+Let $k \ge 2$ and suppose $\lambda_1(a) > k$. For any $k$-element subset $D \subseteq \Z/p\Z$:
+\begin{enumerate}[label=(\roman*)]
+    \item Each connected component $C$ of the $S_\infty$-edge-labeled induced subgraph $G_a[D]$ lifts uniquely (up to translation in $\Z^2$) to a connected subset $\widetilde{C} \subset \Z^2$ such that $\varphi_a$ restricts to a bijection from $\bigcup_{\tilde{d} \in \widetilde{C}} \widetilde{T}(\tilde{d})$ onto $\bigcup_{d \in C} T_a(d)$.
+    \item The Hamming weight $\left|\bigoplus_{d \in D} (A_a + d)\right|$ equals $\sum_C \left|\bigoplus_{\tilde{d} \in \widetilde{C}} \widetilde{T}(\tilde{d})\right|$ and depends only on the $S_\infty$-edge-labeled isomorphism class of $G_a[D]$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Fix a connected component $C$ of $G_a[D]$ ($|C| \le k$), choose a root $u_0 \in C$ and a spanning tree $T$ of $C$, and lift $u_0 \mapsto (0,0)$ and each tree edge along its unique label in $S_\infty$ to obtain $\widetilde{C} \subset \Z^2$. For any two vertices $u, v \in C$, the tree path between them has length at most $|C|-1 \le k-1$, so $\|\tilde{u} - \tilde{v}\|_\hex \le k-1$. For any $r_1, r_2 \in \{0, e_1, e_2\}$, we have $r_1 - r_2 \in \{0\} \cup S_\infty$, hence $\|r_1 - r_2\|_\hex \le 1$. If $\varphi_a(\tilde{u} + r_1) = \varphi_a(\tilde{v} + r_2)$, then $(\tilde{u} - \tilde{v}) + (r_1 - r_2) \in L_a$ has hexagonal norm at most $(k-1) + 1 = k < \lambda_1(a)$, forcing $\tilde{u} + r_1 = \tilde{v} + r_2$ in $\Z^2$. This proves (i) and shows that the $S_\infty$-labeled induced subgraph $G_\infty[\widetilde{C}]$ is isomorphic to $G_a[C]$. Finally, distinct connected components $C_1, C_2$ of $G_a[D]$ have no edges of $G_a$ between them, so their triangle unions are disjoint in $\Z/p\Z$, yielding (ii).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main-girth}]
+\textbf{Part (a).} For $k = 1$, $\Psi_1(A_a; T) = p T^3$ is independent of $a$. Assume $2 \le k < \lambda_1(a)$ (hence $\lambda_1(a) \ge 3$ and edge labels in $S_\infty$ are unique). Each unordered $k$-subset $D \subseteq \Z/p\Z$ corresponds to exactly $k!$ ordered $k$-tuples $(d_1,\dots,d_k)$ of distinct elements. By Lemma~\ref{lem:local-lift},
+\[
+\Psi_k(A_a; T) = \frac{1}{k!} \sum_{H \text{ on } [k]} \Ind_{\mathrm{lab}}(H, G_a)\, T^{\wt_\infty(H)},
+\]
+where $H$ ranges over simple $S_\infty$-edge-labeled graphs on vertex set $[k] = \{1,\dots,k\}$ that embed as induced subgraphs of $G_\infty$, $\wt_\infty(H)$ is the corresponding $\Z^2$-weight, and $\Ind_{\mathrm{lab}}(H, G_a)$ counts ordered $k$-tuples $(d_1,\dots,d_k)$ of distinct vertices whose induced $S_\infty$-edge-labeled graph equals $H$.
+
+By inclusion-exclusion over non-edges of $H$,
+\[
+\Ind_{\mathrm{lab}}(H, G_a) = \sum_{H' \supseteq H} (-1)^{|E(H')| - |E(H)|} \Inj_{\mathrm{lab}}(H', G_a),
+\]
+where $H'$ ranges over simple $S_\infty$-edge-labeled supergraphs of $H$ on $[k]$ and $\Inj_{\mathrm{lab}}(H', G_a)$ counts injective edge-label-preserving embeddings. By M\"obius inversion on the partition lattice $\Pi_k$ of $[k]$,
+\[
+\Inj_{\mathrm{lab}}(H', G_a) = \sum_{\pi \in \Pi_k} \mu(\hat{0}, \pi)\, \Hom(H'/\pi, G_a),
+\]
+where $H'/\pi$ is the quotient $S_\infty$-edge-labeled multigraph on $|\pi| \le k$ vertices. If $H'/\pi$ has a self-loop with label $s \in S_\infty$, then $\Hom(H'/\pi, G_a) = 0$ since $\|s\|_\hex = 1 < \lambda_1(a)$. If $H'/\pi$ has parallel edges with distinct labels $s_1 \neq s_2$, then $\Hom(H'/\pi, G_a) = 0$ since $\|s_1 - s_2\|_\hex \le 2 < \lambda_1(a)$. Otherwise $H'/\pi$ is a simple $S_\infty$-edge-labeled graph with connected components $K_1, \dots, K_s$, each having $|K_j| \le |\pi| \le k$, and
+\[
+\Hom(H'/\pi, G_a) = \prod_{j=1}^s \Hom(K_j, G_a).
+\]
+For each connected component $K_j$, pick a root $v_0$ and a spanning tree $T_j$. Choosing $f(v_0) \in \Z/p\Z$ ($p$ choices) uniquely forces $f(v) = f(v_0) + \varphi_a(\tilde{v})$ along $T_j$. A non-tree edge $(u,v)$ with label $s \in S_\infty$ is preserved iff $\tilde{v} - \tilde{u} - s \in L_a$. Since the tree path between $u$ and $v$ in $T_j$ has length at most $|K_j| - 1 \le k - 1$, we have $\|\tilde{v} - \tilde{u} - s\|_\hex \le (k-1) + 1 = k < \lambda_1(a)$, so $\tilde{v} - \tilde{u} - s \in L_a \iff \tilde{v} - \tilde{u} - s = (0,0)$ in $\Z^2$. Thus $\Hom(K_j, G_a) \in \{0, p\}$ depends only on whether $K_j$ is $\Z^2$-consistent, completely independent of $a$. Consequently $\Ind_{\mathrm{lab}}(H, G_a)$ is a polynomial in $p$ independent of $a$, proving~(a).
+
+\medskip
+\noindent\textbf{Part (b).} Now suppose $k = \lambda_1(a) \ge 3$. Repeat the homomorphism expansion above for $H'/\pi$ on $|\pi| \le k$ vertices. Whenever $\pi \neq \hat{0}$, every component $K_j$ of $H'/\pi$ has $|K_j| \le |\pi| \le k - 1$, so any tree path plus non-tree edge has hexagonal norm at most $(k-2) + 1 = k - 1 < \lambda_1(a)$; hence $\Hom(H'/\pi, G_a)$ matches the generic count $\Hom^{\gen}(H'/\pi)$ identically. A discrepancy in $\Inj_{\mathrm{lab}}(H', G_a) - \Inj_{\mathrm{lab}}^{\gen}(H')$ can therefore occur \emph{only} at $\pi = \hat{0}$, when $H'$ is \emph{connected} on $[k]$ and contains a cycle whose edge-label sum is a shortest nonzero vector $v = (x,y) \in L_a$ with $\|v\|_\hex = k$.
+
+Such a cycle must have length at least $\|v\|_\hex = k$ by Lemma~\ref{lem:hex-dist}, and since $|V(H')| = k$, it must be a Hamiltonian \emph{geodesic $k$-cycle} $C$ on $[k]$. Moreover, $H'$ cannot contain any chord $e = (u,w)$ (so $\Hom(H', G_a) = \Hom^{\gen}(H') = 0$ for every proper supergraph $H' \supsetneq C$): for $k = 3$ no non-adjacent pairs exist on $C$, while for $k \ge 4$, any chord between vertices at cycle-distance $d \in \{2,\dots,k-2\}$ yields a path along the geodesic of length $d' = \min(d, k-d) \in [2, \lfloor k/2 \rfloor]$ with $\|\tilde{w} - \tilde{u}\|_\hex = d' \ge 2$ (because a geodesic in $G_\infty$ uses only two step directions $s_1, s_2 \in S_\infty$ at angle $60^\circ$, satisfying $\|s_1 + s_2\|_\hex = 2$). Adding one chord step $s_e \in S_\infty$ then satisfies $1 = 2 - 1 \le \|(\tilde{w} - \tilde{u}) - s_e\|_\hex \le d' + 1 \le \lfloor k/2 \rfloor + 1 < k = \lambda_1(a)$, so $(\tilde{w} - \tilde{u}) - s_e$ can neither be $(0,0)$ nor lie in $L_a \setminus \{(0,0)\}$.
+
+We next verify that no three triangles along a geodesic $k$-cycle $C$ share a point in $\Z/p\Z$, and that every edge of $C$ cancels exactly $2$ vertices. Along any geodesic using two $60^\circ$ directions $s_1, s_2 \in S_\infty$ (up to negation, $\{e_1, e_2\}$, $\{e_1, e_1 - e_2\}$, or $\{e_2, e_2 - e_1\}$), direct inspection of consecutive vertices $(0,0), s_1, s_1 + s_2$ shows $\widetilde{T}(0,0) \cap \widetilde{T}(s_1 + s_2) = \emptyset$. Furthermore, if two non-adjacent vertices $u, w \in C$ had $T_a(u) \cap T_a(w) \neq \emptyset$, then $(u,w)$ would be a chord of $C$ in $G_a$, which we just ruled out. Hence each of the $k$ edges of $C$ produces a distinct pairwise overlap of size $1$: the full cycle $C$ has weight $3k - 2k = k$, and every proper subgraph $H \subsetneq C$ with $j$ edges ($0 \le j \le k-1$) is a forest of geodesic paths embedding in $G_\infty$ with weight $\wt_\infty(H) = 3k - 2j$.
+
+Swapping the sums over $H$ and $H'$ in $\Psi_k(A_a; T) - \Psi_k^{\gen}(p; T)$, only labeled geodesic $k$-cycles $H' = C$ have nonzero difference $\Inj_{\mathrm{lab}}(C, G_a) - \Inj_{\mathrm{lab}}^{\gen}(C) = \Inj_{\mathrm{lab}}(C, G_a)$. Each unordered $k$-subset $D \subseteq \Z/p\Z$ forming a geodesic $k$-cycle in $G_a$ contributes to $\sum_{C} \Inj_{\mathrm{lab}}(C, G_a)$ with multiplicity exactly $k!$ (one labeled cycle $C$ for each bijection $[k] \to D$). Dividing by $k!$ and summing $(-1)^{k-j} T^{3k-2j}$ over all $2^k$ subgraphs $H \subseteq C$ yields
+\[
+\Psi_k(A_a; T) - \Psi_k^{\gen}(p; T) = p \cdot N_{\cyc}(L_a, k) \sum_{j=0}^k \binom{k}{j} (-1)^{k-j} T^{3k-2j} = p \cdot N_{\cyc}(L_a, k) \cdot T^k(1 - T^2)^k,
+\]
+where $p \cdot N_{\cyc}(L_a, k)$ is the total number of unordered $k$-subsets $D \subseteq \Z/p\Z$ whose induced subgraph $G_a[D]$ is a geodesic $k$-cycle.
+
+Finally, let us compute $N_{\cyc}(L_a, k)$. Because $G_a[D] \cong C_k$ has a unique Hamiltonian cycle up to reversal, each unordered geodesic $k$-cycle $D$ determines a unique pair $\{\pm v\} \subset L_a$ with $\|v\|_\hex = k$ (so distinct shortest-vector pairs produce disjoint families of cycles). Write $v = (x,y)$. Because $p$ is prime and $k < p$, none of $x$, $y$, or $x+y$ can vanish (otherwise $x \equiv 0$, $y \equiv 0$, or $(1-a)y \equiv 0 \pmod p$ would force $p \mid k$, impossible). Thus $(|x|, |y|, |x+y|)$ is a permutation of $(k, m(v), k - m(v))$ with $1 \le m(v) \le \lfloor k/2 \rfloor$. Moreover, $v$ is \emph{primitive}: if $g = \gcd(x,y) > 1$, then $p \nmid g$ implies $(x/g, y/g) \in L_a$ has norm $k/g < k$, contradicting $\lambda_1(a) = k$. Hence $\gcd(k, m(v)) = 1$, so every cyclic arrangement of $m(v)$ steps of $s_1$ and $k - m(v)$ steps of $s_2$ is aperiodic (and reversal maps $\{s_1, s_2\}$ to the disjoint set $\{-s_1, -s_2\}$, swapping $+v$ with $-v$), giving exactly $\frac{1}{k}\binom{k}{m(v)} \ge 1$ distinct translation-inequivalent geodesic $k$-cycles per pair $\{\pm v\}$. Since $L_a$ has at least one shortest vector pair, $N_{\cyc}(L_a, k) \ge 1$.
+
+\medskip
+\noindent\textbf{Part (c).} Follows immediately from (a), (b), and the elementary $k=2$ case: $\lambda_1(a) = 2$ iff $a \in \{2, -1, 2^{-1}\} \pmod p$, where $A_a \sim_\AGL \{0,1,2\}$ has $\Psi_2(\{0,1,2\}; T) = p\bigl(T^2 + T^4 + \frac{p-5}{2}T^6\bigr)$ whereas $\lambda_1(a) \ge 3$ gives $\Psi_2^{\gen}(p; T) = p\bigl(3T^4 + \frac{p-7}{2}T^6\bigr)$ (remarkably, $\Psi_2(\{0,1,2\}; T) - \Psi_2^{\gen}(p; T) = p T^2(1-T^2)^2$ also satisfies the formula of part~(b) with $N_{\cyc}(L_2, 2) = 1$).
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:lower-bound}: Universal $\Omega(\sqrt{p})$ Lower Bound}
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower-bound}]
+Fix a prime $p \ge 13$ and an integer $k$ with $1 \le k < p$. An element $a \in \{2,\dots,p-1\}$ fails $\lambda_1(a) > k$ if and only if there exists $(x,y) \in \Z^2 \setminus \{(0,0)\}$ with $\|(x,y)\|_\hex \le k$ and $x + ay \equiv 0 \pmod p$. By negation symmetry we may restrict to $y \ge 1$ (since $y = 0$ gives $1 \le |x| \le k < p$, impossible). For each $1 \le y \le k$, the condition $\max(|x|, y, |x+y|) \le k$ is equivalent to $-k \le x \le k - y$, giving $2k - y + 1$ integer values of $x$. Excluding $x = 0$ (which yields $a \equiv 0$) and $x = -y$ (which yields $a \equiv 1$), neither of which lies in $\{2,\dots,p-1\}$, leaves $2k - y - 1$ pairs $(x,y)$ for each $y \in \{1,\dots,k\}$. Each such pair determines at most one $a \equiv -x y^{-1} \pmod p$, so the number of forbidden $a \in \{2,\dots,p-1\}$ is at most
+\[
+\sum_{y=1}^k (2k - y - 1) = \frac{3k(k-1)}{2}.
+\]
+There are $p - 2$ values of $a \in \{2,\dots,p-1\}$, and each $\AGL(1,\Z/p\Z)$-orbit of three-element sets $\{0,1,a\}$ contains at most $6$ values of $a$ (namely $a, 1-a, a^{-1}, (1-a)^{-1}, 1-a^{-1}, (1-a^{-1})^{-1} \pmod p$). Therefore, whenever
+\[
+(p - 2) - \frac{3k(k-1)}{2} \ge 7 \iff \frac{3k(k-1)}{2} \le p - 9,
+\]
+at least $7$ values of $a$ survive, hence at least two $\AGL(1,\Z/p\Z)$-inequivalent three-element subsets $A_{a_1}, A_{a_2} \subset \Z/p\Z$ satisfy $\lambda_1(a_1) > k$ and $\lambda_1(a_2) > k$. By Theorem~\ref{thm:main-girth}(a), $\Psi_j(A_{a_1}) = \Psi_j(A_{a_2})$ for all $1 \le j \le k$, so $m^*(p) \ge m^*_{w=3}(p) \ge k + 1$. Solving $\frac{3}{2}k(k-1) \le p - 9$ gives $k = \left\lfloor \frac{1 + \sqrt{1 + \frac{8}{3}(p-9)}}{2} \right\rfloor = \sqrt{\frac{2}{3}p} - O(1)$.
+
+For the asymptotic refinement, note that every forbidden $a$ is already witnessed by a \emph{primitive} pair $(x,y)$ with $\gcd(x,y) = 1$. By M\"obius inversion, the number of primitive pairs in $\{(x,y) : 1 \le y \le k,\; -k \le x \le k-y\}$ is
+\[
+\sum_{d=1}^k \mu(d) \left(\frac{3}{2}\left(\frac{k}{d}\right)^2 + O\!\left(\frac{k}{d}\right)\right) = \frac{3}{2\zeta(2)} k^2 + O(k \log k) = \frac{9}{\pi^2} k^2 + O(k \log k).
+\]
+Setting $\frac{9}{\pi^2} k^2 + O(k \log k) \le p - 9$ yields $k = (\frac{\pi}{3} - o(1))\sqrt{p}$.
+
+For the Minkowski upper bound, the centrally symmetric convex hexagon $B_\hex(R) = \{(x,y) \in \R^2 : \max(|x|,|y|,|x+y|) \le R\}$ has Euclidean area $3R^2$ (the square $[-R,R]^2$ minus two triangles of area $\frac{1}{2}R^2$ each). Since $\det(L_a) = p$, Minkowski's convex body theorem guarantees a nonzero point of $L_a$ in $B_\hex(R)$ whenever $3R^2 \ge 4p$, i.e., $R \ge \frac{2}{\sqrt{3}}\sqrt{p}$. Thus $\lambda_1(a) \le \lfloor \frac{2}{\sqrt{3}}\sqrt{p} \rfloor$ for all $a$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:macwilliams-nullity}: Unified 2D Split-MacWilliams Nullity}
+
+Recall three standard identities for the $(n+1)\times(n+1)$ Krawtchouk matrix $K = (K_a(u; n))$ and diagonal matrix $D = \diag\bigl(\binom{n}{0},\binom{n}{1},\dots,\binom{n}{n}\bigr)$:
+\begin{equation}\label{eq:kraw-props}
+K^2 = 2^n I_{n+1}, \qquad D K^\top = K D, \qquad K_{a, n-u} = (-1)^a K_{a,u}, \qquad K_{n-a, u} = (-1)^u K_{a,u}.
+\end{equation}
+In particular, the rational matrix $L := D^{-1} K$ is symmetric ($L^\top = K^\top D^{-1} = D^{-1} K = L$) and satisfies $L D L = 2^n D^{-1}$.
+
+\begin{lemma}[Symmetrization of the Split-MacWilliams Identity]\label{lem:mw-sym}
+For any $n \ge 1$ and $W \in \Q^{(n+1)\times(n+1)}$,
+\[
+\frac{1}{2^n} K W K^\top = W^\top \iff L W D^{-1} \text{ is symmetric}.
+\]
+\end{lemma}
+
+\begin{proof}
+Using $K = D L$ and $K^\top = L D$, the equation $W^\top = 2^{-n} K W K^\top = 2^{-n} D L W L D$ is equivalent (multiplying on the left by $D^{-1}$ and on the right by $L$, both invertible) to $D^{-1} W^\top L = 2^{-n} L W (L D L) = L W D^{-1}$. Since $L^\top = L$ and $D^\top = D$, the left-hand side is $(L W D^{-1})^\top$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:macwilliams-nullity}]
+Fix an odd integer $n = 2r + 1$.
+
+\medskip
+\noindent\textbf{Even-weight space $\mathcal{S}_{\mathrm{even}}(n)$.}
+A matrix $W$ with $W_{u,v} = 0$ for odd $v$ and $W_{n-u,v} = W_{u,v}$ is uniquely determined by its $(r+1)\times(r+1)$ submatrix $\widehat{W}_{u,j} := W_{u, 2j}$ ($0 \le u, j \le r$). For even $a = 2i$ ($0 \le i \le r$) and $0 \le b \le r$, since $K_{2i}(n-u) = K_{2i}(u)$, equation~\eqref{eq:split-mw} reduces to
+\[
+\widehat{W}_{b,i} = W^\perp_{2i, b} = \frac{1}{2^{n-1}} \sum_{u=0}^r \sum_{j=0}^r K_{2i}(u) \widehat{W}_{u,j} K_b(2j), \qquad\text{i.e.,}\qquad \frac{1}{2^{2r}} A \widehat{W} B^\top = \widehat{W}^\top,
+\]
+where $A_{i,u} := K_{2i}(u)$ and $B_{b,j} := K_b(2j)$ ($0 \le i,u,b,j \le r$). (For odd $a$, $K_a(u) + K_a(n-u) = 0$ so $W^\perp_{a,b} = 0 = W_{b,a}$ holds automatically.) By~\eqref{eq:kraw-props}, for all $0 \le i,j \le r$,
+\[
+(A B)_{i,j} = \sum_{u=0}^r K_{2i}(u) K_u(2j) = \frac{1}{2}\sum_{u=0}^n K_{2i}(u) K_u(2j) = 2^{2r} \delta_{i,j},
+\]
+because $K_{2i}(n-u)K_{n-u}(2j) = (-1)^{2i+2j} K_{2i}(u)K_u(2j) = K_{2i}(u)K_u(2j)$. Hence $B^\top A^\top = 2^{2r} I_{r+1}$, so multiplying $\frac{1}{2^{2r}} A \widehat{W} B^\top = \widehat{W}^\top$ on the right by the invertible matrix $A^\top$ gives the exact equivalence
+\[
+W \in \mathcal{S}_{\mathrm{even}}(n) \iff A \widehat{W} \text{ is a symmetric } (r+1)\times(r+1) \text{ matrix}.
+\]
+Now impose the condition that rows $u = 0,1,\dots,k$ of $\widehat{W}$ vanish, so $\widehat{W} = \binom{0_{(k+1)\times(r+1)}}{Y_{(r-k)\times(r+1)}}$. Partition $A = [A_1 \mid A_2]$ with $A_2 \in \Q^{(r+1)\times(r-k)}$. Because $A$ is invertible, $A_2$ has full column rank $r - k$, so $Y \mapsto M := A_2 Y$ is a linear isomorphism onto the space of symmetric $(r+1)\times(r+1)$ matrices $M$ satisfying $\Col(M) \subseteq \Col(A_2)$. Writing $M = A_2 C A_2^\top$ identifies this space with $\Sym^2(\Q^{r-k})$, whose dimension is $\binom{r - k + 1}{2}$. This proves (a) for $\mathcal{S}_{\mathrm{even}}(n)$.
+
+For part (b), imposing additionally $W_{u,0} = 0$ for $1 \le u \le r$ means $Y e_0 = \mathbf{0}$, equivalently $A_2 C (A_2^\top e_0) = \mathbf{0}$, hence $C (A_2^\top e_0) = \mathbf{0}$. The vector $v_0 := A_2^\top e_0 \in \Q^{r-k}$ has entries $(v_0)_u = A_{0,u} = K_0(u; n) = 1$, so $v_0 = \mathbf{1}_{r-k} \neq \mathbf{0}$ (for $k < r$). The space of symmetric $(r-k)\times(r-k)$ matrices annihilating a fixed nonzero vector $v_0$ is $\Sym^2(v_0^\perp)$, which has dimension $\binom{r-k}{2}$ (and $0 = \binom{0}{2}$ when $k = r$).
+
+\medskip
+\noindent\textbf{Odd-weight space $\mathcal{S}_{\mathrm{odd}}(n)$.}
+Partition $\{0,1,\dots,n\}$ into even indices $E = \{0,2,\dots,2r\}$ and odd indices $O = \{1,3,\dots,2r+1\}$, each of size $r+1$, and let $J_{r+1}$ be the $(r+1)\times(r+1)$ reversal matrix (corresponding to $2j \leftrightarrow n - 2j$). Any $W$ satisfying $W_{u,v} = 0$ for odd $u+v$ and $W_{n-u,n-v} = W_{u,v}$ is block-diagonal $W = \diag(W_{EE}, W_{OO})$ with $W_{OO} = J_{r+1} W_{EE} J_{r+1}$, so $W$ is uniquely determined by $W_{EE} \in \Q^{(r+1)\times(r+1)}$. Partitioning $K = \bigl(\begin{smallmatrix} K_{EE} & K_{EO} \\ K_{OE} & K_{OO} \end{smallmatrix}\bigr)$, the identities~\eqref{eq:kraw-props} yield
+\[
+K_{EO} = K_{EE} J_{r+1}, \qquad K_{OE} = -K_{OO} J_{r+1}, \qquad J_{r+1} K_{OO} J_{r+1} = -K_{EE}.
+\]
+Consequently, the $(E,O)$ block of $K W K^\top$ vanishes identically, the $(E,E)$ block satisfies $(K W K^\top)_{EE} = 2 K_{EE} W_{EE} K_{EE}^\top$, and $(K^2)_{EE} = K_{EE}^2 + K_{EO} K_{OE} = 2 K_{EE}^2 = 2^n I_{r+1}$, whence $K_{EE}^2 = 2^{2r} I_{r+1}$. Setting $D_E := \diag\bigl(\binom{n}{0},\binom{n}{2},\dots,\binom{n}{2r}\bigr)$ and $L_{EE} := D_E^{-1} K_{EE} = L_{EE}^\top$, Lemma~\ref{lem:mw-sym} applied to the $(r+1)\times(r+1)$ block gives
+\[
+W \in \mathcal{S}_{\mathrm{odd}}(n) \iff \frac{1}{2^{2r}} K_{EE} W_{EE} K_{EE}^\top = W_{EE}^\top \iff L_{EE} W_{EE} D_E^{-1} \text{ is symmetric}.
+\]
+Fixing rows $u = 0,1,\dots,k$ of $W$ sets $\lfloor k/2 \rfloor + 1$ top rows of $W_{EE}$ (corresponding to even $u \le k \le r$) to zero, and by $W_{OO} = J_{r+1} W_{EE} J_{r+1}$ sets $\lceil k/2 \rceil$ bottom rows of $W_{EE}$ (corresponding to even $n - u \ge n - k \ge r + 1 > k$) to zero. Since $u \le r < n - k$, these two index sets are disjoint, giving exactly $(\lfloor k/2 \rfloor + 1) + \lceil k/2 \rceil = k + 1$ zero rows of $W_{EE}$ and leaving $r - k$ unrestricted rows. Since $L_{EE}$ and $D_E$ are invertible, letting $A_2 \in \Q^{(r+1)\times(r-k)}$ be the columns of $L_{EE}$ indexed by the $r-k$ remaining rows, the solution space is again isomorphic to $\Sym^2(\Col(A_2))$, of exact dimension $\binom{r - k + 1}{2}$.
+
+\medskip
+\noindent\textbf{Part (c).} Setting $k = r = (n-1)/2$ gives $\binom{1}{2} = 0$ (and $k = r-1 = (n-3)/2$ gives $\binom{1}{2} = 0$ in part (b)). Applying this to the difference $W(C(A)) - W(C(B))$ proves uniqueness of the full split weight enumerator and hence $m^*(p) \in \{1,\dots,(p-1)/2\} \cup \{\infty\}$.
+\end{proof}
+
+\section{Exhaustive Census for $p \le 23$ and Full-SWE Collisions}
+
+We carried out an exhaustive exact-integer scan over all $\AGL(1,\Z/p\Z)$-orbits of subsets $A \subseteq \Z/p\Z$ for every prime $p \le 23$ (for $p=23$, all $8{,}384$ orbits were computed in C using 64-bit bitmasks, and every collision pair at $p = 11, 17$ was independently re-verified by full $2^p$ enumeration in Python). The results are summarized in Table~\ref{tab:census}.
+
+\begin{table}[h]
+\centering
+\caption{Exact coarsened reconstruction threshold $m^*(p)$ for all primes $p \le 23$.}\label{tab:census}
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+$p$ & $\AGL$-orbits & $m^*(p)$ & $(p-1)/2$ & Witness / Collision Structure \\
+\midrule
+$3$  & $1$     & $1$      & $1$  & Trivial \\
+$5$  & $2$     & $1$      & $2$  & Separated by $|A|$ \\
+$7$  & $4$     & $2$      & $3$  & $w=3$: $\{0,1,2\}$ vs $\{0,1,3\}$ \\
+$11$ & $14$    & $\infty$ & $5$  & $w=4$ (rank $10$, $S_{22}$-ineq.): $\{0,1,2,4\}$ vs $\{0,1,3,4\}$ \\
+$13$ & $36$    & $4$      & $6$  & $w=5$: $\{0,1,2,3,6\}$ vs $\{0,1,2,4,6\}$ \\
+$17$ & $260$   & $\infty$ & $8$  & $w=6$ (rank $16$, $S_{34}$-ineq.): $\{0,2,3,4,5,9\}$ vs $\{0,2,3,4,6,9\}$ \\
+$19$ & $804$   & $5$      & $9$  & $w=5$: $\{0,1,3,4,8\}$ vs $\{0,2,3,6,8\}$ \\
+$23$ & $8{,}384$ & $\infty$ & $11$ & All $8{,}380$ full-rank orbits separated by $\Psi_1\dots\Psi_5$; $2$ Golay rank-$12$ pairs \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Verification of Theorem~\ref{thm:census}]
+For $p = 11$, full $2^{11}$ enumeration confirms that $C(\{0,1,2,4\})$ and $C(\{0,1,3,4\})$ both have rank $10$ (kernel $\{\mathbf{0}, \mathbf{1}\}$), minimum distance $d_{\min} = 5$, and identical full split weight enumerators, yet their $33$ codewords of weight $6$ have distinct pairwise intersection distributions:
+\[
+\{0:44,\; 1:198,\; 2:253,\; 3:33\} \quad\text{vs.}\quad \{0:77,\; 1:165,\; 2:220,\; 3:66\}.
+\]
+Since pairwise support intersection counts of fixed-weight codewords are invariant under the full symmetric group $S_{22}$ acting on coordinates, $C(\{0,1,2,4\})$ and $C(\{0,1,3,4\})$ are not even $S_{22}$-equivalent.
+
+For $p = 17$, full $2^{17}$ enumeration confirms that $C(\{0,2,3,4,5,9\})$ and $C(\{0,2,3,4,6,9\})$ both have rank $16$, minimum distance $d_{\min} = 7$, and identical full split weight enumerators, yet their $51$ minimum-weight-$7$ codewords have distinct pairwise intersection distributions:
+\[
+\{0:187,\; 1:578,\; 2:374,\; 3:136\} \quad\text{vs.}\quad \{0:238,\; 1:493,\; 2:391,\; 3:153\},
+\]
+proving $S_{34}$-inequivalence.
+
+For the composite dense infinite family, let $A_1 = \{0,1,2,4\}$, $A_2 = \{0,1,3,4\} \subset \Z/11\Z$, and for any integer $k \ge 1$ set $\widetilde{A}_i := A_i + 11\{0,1,\dots,k-1\} \subset \Z/(11k)\Z$ (of density $4/11$). Under the periodic projection $\pi : \Z/(11k)\Z \to \Z/11\Z$, the indicator $\mathbf{1}_{\widetilde{A}_i}$ is constant on each fiber of $\pi$, so for any input $u \in \F_2^{11k}$, $(u H_{\widetilde{A}_i})(x)$ depends only on $\pi(x)$ and equals $(\bar{u} H_{A_i})(\pi(x))$ where $\bar{u}(r) := \bigoplus_{q=0}^{k-1} u(r + 11q) \in \F_2^{11}$. Consequently, $\wt(u H_{\widetilde{A}_i}) = k \cdot \wt(\bar{u} H_{A_i})$. For each fixed $\bar{u} \in \F_2^{11}$ of weight $m = \wt(\bar{u})$, the $11$ fibers of size $k$ vary independently subject to their parity constraints, so the weight generating polynomial $\sum_{u \mapsto \bar{u}} z^{\wt(u)} = f_1(z)^m f_0(z)^{11-m}$ (where $f_0(z) = \frac{(1+z)^k+(1-z)^k}{2}$ and $f_1(z) = \frac{(1+z)^k-(1-z)^k}{2}$) depends only on $m = \wt(\bar{u})$. Hence $W(C(\widetilde{A}_1)) = W(C(\widetilde{A}_2))$ follows directly from $W(C(A_1)) = W(C(A_2))$. Finally, any affine map $x \mapsto \alpha x + \beta$ in $\AGL(1,\Z/(11k)\Z)$ satisfies $\gcd(\alpha, 11k) = 1 \implies \gcd(\alpha, 11) = 1$ and thus projects to an element of $\AGL(1,\Z/11\Z)$; since $A_1 \not\sim_{\AGL(1,\Z/11\Z)} A_2$, we conclude $\widetilde{A}_1 \not\sim_{\AGL(1,\Z/(11k)\Z)} \widetilde{A}_2$ and $m^*(11k) = \infty$.
+\end{proof}
+
+\section{Open Problems}
+
+\begin{openproblem}[Infinitely Many Primes with $m^*(p) = \infty$]
+Are there infinitely many primes $p$ for which $m^*(p) = \infty$? In particular, are there infinitely many primes $p$ admitting maximal-rank, $S_{2p}$-inequivalent systematic double-circulant codes with identical full split weight enumerators (generalizing the $p = 11$ and $p = 17$ examples)?
+\end{openproblem}
+
+\begin{openproblem}[True Growth of Finite $m^*(p)$]
+Restricted to primes $p$ with $m^*(p) < \infty$ (or restricted to full-rank subsets when all collisions are zero-divisors, as at $p = 23$), Theorems~\ref{thm:lower-bound} and~\ref{thm:macwilliams-nullity} establish
+\[
+\left(\frac{\pi}{3} - o(1)\right)\sqrt{p} \le m^*(p) \le \frac{p-1}{2}.
+\]
+What is the true asymptotic order of $m^*(p)$ on this subsequence? Is $m^*_{w=3}(p) = \Theta(\sqrt{p})$ for all primes $p$?
+\end{openproblem}
+
+\begin{openproblem}[Higher-Weight Lattice Girth]
+For fixed weight $w \ge 4$, a $w$-element set $A = \{0, 1, a_1, \dots, a_{w-2}\} \subset \Z/p\Z$ induces a $(w-1)$-dimensional lattice $L_A \subset \Z^{w-1}$ of covolume $p$, whose first successive minimum satisfies $\lambda_1(L_A) = O(p^{1/(w-1)})$. Does an analogous exact first-separation polynomial identity hold at $k = \lambda_1(L_A)$ for $w \ge 4$?
+\end{openproblem}
+
+\begin{thebibliography}{9}
+
+\bibitem{GM1995}
+F.~A. Gr\"unbaum and C.~C. Moore,
+\emph{The use of higher-order invariants in the determination of generalized Patterson cyclotomic sets},
+Acta Crystallographica Section A \textbf{51} (1995), 310--323.
+
+\bibitem{KK2006}
+T.~Keleti and M.~N. Kolountzakis,
+\emph{On the determination of sets by their triple correlation in finite cyclic groups},
+Online Journal of Analytic Combinatorics \textbf{1} (2006), Article \#4.
+
+\bibitem{MS1977}
+F.~J. MacWilliams and N.~J.~A. Sloane,
+\emph{The Theory of Error-Correcting Codes},
+North-Holland, Amsterdam, 1977.
+
+\bibitem{NRS2002}
+G.~Nebe, E.~M. Rains, and N.~J.~A. Sloane,
+\emph{The invariants of the Clifford groups},
+Designs, Codes and Cryptography \textbf{24} (2001), 99--121; see also \emph{Self-Dual Codes and Invariant Theory}, Springer, 2006 (arXiv:math/0208001).
+
+\bibitem{Pebody2004}
+L.~Pebody,
+\emph{The reconstructibility of finite abelian groups},
+Combinatorics, Probability and Computing \textbf{13} (2004), 867--892.
+
+\bibitem{RS2006}
+A.~J. Radcliffe and A.~D. Scott,
+\emph{Reconstructing under group actions},
+Graphs and Combinatorics \textbf{22} (2006), 399--419.
+
+\end{thebibliography}
+
+\end{document}

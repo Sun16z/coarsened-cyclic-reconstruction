@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this manuscript, verification suite, or Lean 4 formalization, please cite it as below."
+title: "Coarsened Symmetric-Difference Reconstruction on Prime Cyclic Groups: Hexagonal Lattice Girth, Exact First Separation, and Split Weight Enumerator Collisions"
+authors:
+  - alias: "Sun16z"
+    name-particle: ""
+    family-names: "Sun"
+    given-names: "Justin"
+    affiliation: "Independent Researcher"
+version: "1.0.0"
+date-released: "2026-12-09"
+license: "MIT"
+keywords:
+  - "cyclic groups"
+  - "k-deck reconstruction"
+  - "double-circulant codes"
+  - "split weight enumerator"
+  - "MacWilliams identity"
+  - "hexagonal lattice"
+  - "Lean 4"

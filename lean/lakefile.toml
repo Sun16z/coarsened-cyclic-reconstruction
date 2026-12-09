@@ -1,0 +1,9 @@
+name = "coarsened-reconstruction"
+defaultTargets = ["CoarsenedRecon"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[lean_lib]]
+name = "CoarsenedRecon"
