@@ -2,6 +2,8 @@
 
 **Hexagonal Lattice Girth, Exact First Separation, and Split Weight Enumerator Collisions**
 
+**TL;DR:** Exact first-separation identity and split weight-enumerator collisions for coarsened symmetric-difference reconstruction on prime cyclic groups, verified with zero-floating-point arithmetic and pure-kernel Lean 4.
+
 This repository contains the manuscript, exact-arithmetic verification suite (Python & C, zero floating-point arithmetic), and pure-kernel Lean 4 (`v4.37.0-rc1`) formalization for our study of coarsened symmetric-difference reconstruction on prime cyclic groups $\mathbb{Z}/p\mathbb{Z}$ and split weight enumerators of systematic double-circulant binary linear codes.
 
 ## Main Results
@@ -58,6 +60,10 @@ clang -O3 test_k_genericity.c -o /tmp/test_k_genericity && /tmp/test_k_genericit
 cd lean && bash scripts/audit.sh
 ```
 Expected output: `Build completed successfully (9 jobs).`, `PASS: Strict axiom allowlist verified across 26 declarations.`, `=== ALL AUDITS PASSED ===`.
+
+## How to cite
+
+See `CITATION.cff` in this repository for machine-readable citation metadata.
 
 ## License
 
